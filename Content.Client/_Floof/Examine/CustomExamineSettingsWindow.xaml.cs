@@ -12,20 +12,28 @@ namespace Content.Client._Floof.Examine;
 public sealed partial class CustomExamineSettingsWindow : FancyWindow
 {
     public event Action? OnReset;
-    public event Action<(CustomExamineData publicData, CustomExamineData subtleData)>? OnSave;
+    public event Action<(CustomExamineData publicData, CustomExamineData subtleData, CustomExamineData publicDataNsfw, CustomExamineData subtleDataNsfw)>? OnSave;
+
+    public CustomExaminePart()
+    {
+        Action<object?> onUpdate = _ =
+
+    }
 
     public CustomExamineSettingsWindow()
     {
         RobustXamlLoader.Load(this);
 
         ResetButton.OnPressed += _ => OnReset?.Invoke();
-        SaveButton.OnPressed += _ => OnSave?.Invoke((Public.GetData(), Subtle.GetData()));
+        SaveButton.OnPressed += _ => OnSave?.Invoke((Public.GetData(), Subtle.GetData(), PublicNsfw.GetData(), SubtleNsfw.GetData()));
     }
 
-    public void SetData(CustomExamineData publicData, CustomExamineData subtleData, bool force = false)
+    public void SetData(CustomExamineData publicData, CustomExamineData subtleData, CustomExamineData publicDataNsfw, CustomExamineData subtleDataNsfw,  bool force = false)
     {
         Public.SetData(publicData, force);
         Subtle.SetData(subtleData, force);
+        Public.SetData(publicDataNsfw, force);
+        Subtle.SetData(subtleDataNsfw, force);
     }
 }
 

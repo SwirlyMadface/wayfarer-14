@@ -20,9 +20,11 @@ public sealed class CustomExamineSystem : SharedCustomExamineSystem
 
         var comp = EnsureComp<CustomExamineComponent>(target);
 
-        TrimData(ref msg.PublicData, ref msg.SubtleData);
+        TrimData(ref msg.PublicData, ref msg.SubtleData, ref msg.PublicDataNsfw, ref msg.SubtleDataNsfw);
         comp.PublicData = msg.PublicData;
         comp.SubtleData = msg.SubtleData;
+        comp.PublicDataNsfw = msg.PublicDataNsfw;
+        comp.SubtleDataNsfw = msg.SubtleDataNsfw;
 
         Dirty(target, comp);
     }

@@ -1,7 +1,6 @@
 <controls:CustomExamineSettingsWindow
     xmlns="https://spacestation14.io"
     xmlns:controls="clr-namespace:Content.Client._Floof.Examine"
-    MinSize="450 200"
     Title="{Loc 'custom-exam-title'}">
 
     <BoxContainer Orientation="Vertical" Margin="5" HorizontalExpand="True">
@@ -9,7 +8,7 @@
         <Collapsible>
             <CollapsibleHeading Title="{Loc 'custom-exam-guidelines-heading'}"/>
             <CollapsibleBody>
-                <ScrollContainer SetHeight="140" HScrollEnabled="False">
+                <ScrollContainer SetHeight="280" HScrollEnabled="False">
                     <!-- I hate how I have to limit the size of this label here, but it doesn't seem I can stop it from expanding otherwise. -->
                     <RichTextLabel
                         Text="{Loc 'custom-exam-guidelines'}"
@@ -37,8 +36,68 @@
                 Margin="5"
                 Access="Public"/>
         </BoxContainer>
+        <BoxContainer>
+        <!--WF14 NSFW Body-->
+            <controls:CustomExaminePart
+                Name="PublicNsfw"
+                Title="{Loc 'custom-exam-public-nsfw-title'}"
+                VerticalExpand="True"
+                HorizontalAlignment="Stretch"
+                Margin="5"
+                Access="Public"/>
+
+            <controls:CustomExaminePart
+                Name="SubtleNsfw"
+                Title="{Loc 'custom-exam-subtle-nsfw-title'}"
+                VerticalExpand="True"
+                HorizontalAlignment="Stretch"
+                Margin="5"
+                Access="Public"/>
+        </BoxContainer>
 
         <BoxContainer Orientation="Horizontal" HorizontalAlignment="Right">
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+                <Label
+                    Text="{Loc 'custom-exam-title-distance-public'}"/>
+
+                <SpinBox
+                    Name="PublicDistanceSpin"
+                    Value="20"
+                    HorizontalExpand="True"/>
+
+                <Button Text="?" Disabled="True" ToolTip="{Loc 'custom-exam-part-distance-tooltip'}" TooltipDelay="0.5"/>
+            </BoxContainer>
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+                <Label Text="{Loc 'custom-exam-title-expiration'}"/>
+
+                <SpinBox
+                    Name="PublicExpirationSpin"
+                    Value="60"
+                    HorizontalExpand="True"/>
+
+                <Button Name="PublicExpirationHelpLabel" Text="?" Disabled="True" TooltipDelay="0.5"/>
+            </BoxContainer>
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+                <Label
+                    Text="{Loc 'custom-exam-title-distance-subtle'}"/>
+
+                <SpinBox
+                    Name="SubtleDistanceSpin"
+                    Value="20"
+                    HorizontalExpand="True"/>
+
+                <Button Text="?" Disabled="True" ToolTip="{Loc 'custom-exam-part-distance-tooltip'}" TooltipDelay="0.5"/>
+            </BoxContainer>
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+                <Label Text="{Loc 'custom-exam-title-expiration'}"/>
+
+                <SpinBox
+                    Name="SubtleExpirationSpin"
+                    Value="60"
+                    HorizontalExpand="True"/>
+
+                <Button Name="SubtleExpirationHelpLabel" Text="?" Disabled="True" TooltipDelay="0.5"/>
+            </BoxContainer>
             <Button Name="ResetButton" Text="{Loc 'custom-exam-reset'}" StyleClasses="OpenRight"/>
             <Button Name="SaveButton" Text="{Loc 'custom-exam-save'}" StyleClasses="OpenLeft" />
         </BoxContainer>

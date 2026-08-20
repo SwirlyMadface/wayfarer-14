@@ -16,7 +16,7 @@ namespace Content.Shared._Floof.Examine;
 public abstract class SharedCustomExamineSystem : EntitySystem
 {
     public static ProtoId<ConsentTogglePrototype> NsfwDescConsent = "NSFWDescriptions";
-    public static int PublicMaxLength = 256, SubtleMaxLength = 256;
+    public static int PublicMaxLength = 256, SubtleMaxLength = 256, PublicNsfwMaxLength = 256, SubtleNsfwMaxLength = 256;
     /// <summary>Max length of any content field, INCLUDING markup.</summary>
     public static int AbsolutelyMaxLength = 1024;
 
@@ -36,24 +36,28 @@ public abstract class SharedCustomExamineSystem : EntitySystem
     private void OnExamined(Entity<CustomExamineComponent> ent, ref ExaminedEvent args)
     {
         CheckExpirations(ent);
-        if (ent.Comp.PublicData.Content is null && ent.Comp.SubtleData.Content is null)
+        if (ent.Comp.PublicData.Content is null && ent.Comp.SubtleData.Content is null && ent.Comp.PublicDataNsfw.Content is null && ent.Comp.SubtleDataNsfw.Content is null)
             return;
 
         var publicData = ent.Comp.PublicData;
         var subtleData = ent.Comp.SubtleData;
+        var publicDataNsfw = ent.Comp.PublicDataNsfw; // WF14 added NSFW var
+        var subtleDataNsfw = ent.Comp.SubtleDataNsfw; // Wf14 added NSFW var
 
         using (args.PushGroup(nameof(CustomExamineComponent), -1))
         {
             // Lots of code duplication, blegh.
             var allowNsfw = _consent.HasConsent(args.Examiner, NsfwDescConsent);
-            bool hasPublic = publicData.Content is not null, hasSubtle = subtleData.Content is not null;
+            bool hasPublic = publicData.Content is not null, hasSubtle = subtleData.Content is not null, hasPublicNsfw = publicDataNsfw.Content is not null, hasSubtleNsfw = subtleDataNsfw.Content is not null; // WF14 added hasPublicNSFW and hasSubtleNSFW.
 
-            bool publicConsentHidden = hasPublic && publicData.RequiresConsent && !allowNsfw,
-                 subtleConsentHidden = hasSubtle && subtleData.RequiresConsent && !allowNsfw;
+            bool publicConsentHidden = hasPublicNsfw && publicDataNsfw.RequiresConsent && !allowNsfw, // WF14 hasPublic>hasPublicNsfw
+                 subtleConsentHidden = hasSubtleNsfw && subtleDataNsfw.RequiresConsent && !allowNsfw; // WF14 hasSubtle>hasSubtleNsfw
 
             // If subtle is shown, then public is guaranteed to also be shown - this is to avoid extra raycasts
             bool subtleRangeHidden = hasSubtle && !_examine.InRangeUnOccluded(args.Examiner, args.Examined, subtleData.VisibilityRange),
-                 publicRangeHidden = hasPublic && (!hasSubtle || subtleRangeHidden) && !_examine.InRangeUnOccluded(args.Examiner, args.Examined, publicData.VisibilityRange);
+                 subtleNsfwRangeHidden = hasSubtleNsfw && !_examine.InRangeUnOccluded(args.Examiner, args.Examined, subtleDataNsfw.VisibilityRange),
+                 publicRangeHidden = hasPublic && (!hasSubtle || subtleRangeHidden) && !_examine.InRangeUnOccluded(args.Examiner, args.Examined, publicData.VisibilityRange),
+                 publicNsfwRangeHidden = hasPublicNsfw && (!hasSubtleNsfw || subtleNsfwRangeHidden) && !_examine.InRangeUnOccluded(args.Examiner, args.Examined, publicDataNsfw.VisibilityRange);
 
             if (hasPublic && !publicConsentHidden && !publicRangeHidden)
                 args.PushMarkup(publicData.Content!);
@@ -61,8 +65,14 @@ public abstract class SharedCustomExamineSystem : EntitySystem
             if (hasSubtle && !subtleConsentHidden && !subtleRangeHidden)
                 args.PushMarkup(subtleData.Content!);
 
+            if (hasPublicNsfw && publicConsentHidden && !publicNsfwRangeHidden)
+                args.PushMarkup(publicDataNsfw.Content!);
+
+            if (hasSubtleNsfw && subtleConsentHidden && !subtleNsfwRangeHidden)
+                args.PushMarkup(subtleDataNsfw.Content!);
+
             // If something is hidden due to consent preferences, add a note (but only if in range)
-            if (hasPublic && !publicRangeHidden && publicConsentHidden || hasSubtle && !subtleRangeHidden && subtleConsentHidden)
+            if (hasPublicNsfw && !publicNsfwRangeHidden && publicConsentHidden || hasSubtleNsfw && !subtleNsfwRangeHidden && subtleConsentHidden) // WF14 hasPublic>hasPublicNSFW, hasSubtle>hasSubtleNSFW
                 args.PushMarkup(Loc.GetString("custom-examine-nsfw-hidden"));
         }
     }
@@ -87,17 +97,21 @@ public abstract class SharedCustomExamineSystem : EntitySystem
         }
 
         // Note: using | (bitwise or) instead of || (logical or) because the former is not short-circuiting
-        if (Check(ent.Comp.PublicData) | Check(ent.Comp.SubtleData))
+        if (Check(ent.Comp.PublicData) | Check(ent.Comp.SubtleData) | Check(ent.Comp.PublicDataNsfw) | Check(ent.Comp.SubtleDataNsfw))
             Dirty(ent);
     }
 
-    protected void TrimData(ref CustomExamineData publicData, ref CustomExamineData subtleData)
+    protected void TrimData(ref CustomExamineData publicData, ref CustomExamineData subtleData, ref CustomExamineData publicDataNsfw, ref CustomExamineData subtleDataNsfw) // Wf14 added NSFW refs.
     {
         TrimData(ref publicData);
         TrimData(ref subtleData);
+        TrimData(ref publicDataNsfw);
+        TrimData(ref subtleDataNsfw);
 
         if (publicData.VisibilityRange < subtleData.VisibilityRange)
             publicData.VisibilityRange = subtleData.VisibilityRange;
+        if (publicDataNsfw.VisibilityRange < subtleDataNsfw.VisibilityRange) // WF14
+            publicDataNsfw.VisibilityRange = subtleDataNsfw.VisibilityRange; // WF14
     }
 
     protected void TrimData(ref CustomExamineData data)

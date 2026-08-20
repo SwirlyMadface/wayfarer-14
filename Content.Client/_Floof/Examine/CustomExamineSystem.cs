@@ -60,7 +60,7 @@ public sealed class CustomExamineSystem : SharedCustomExamineSystem
         if (_window == null)
             return;
 
-        _window.SetData(ent.Comp.PublicData, ent.Comp.SubtleData);
+        _window.SetData(ent.Comp.PublicData, ent.Comp.SubtleData, ent.Comp.PublicDataNsfw, ent.Comp.SubtleDataNsfw);
     }
 
     private void OpenUi(EntityUid target)
@@ -70,12 +70,14 @@ public sealed class CustomExamineSystem : SharedCustomExamineSystem
             _window = new();
             _window.Public.MaxContentLength = PublicMaxLength;
             _window.Subtle.MaxContentLength = SubtleMaxLength;
+            _window.PublicNsfw.MaxContentLength = PublicMaxLength;
+            _window.SubtleNsfw.MaxContentLength = SubtleMaxLength;
             _window.OnClose += () => _window = null;
 
             _window.OnReset += () =>
             {
                 if (TryComp<CustomExamineComponent>(target, out var comp2))
-                    _window.SetData(comp2.PublicData, comp2.SubtleData, force: true);
+                    _window.SetData(comp2.PublicData, comp2.SubtleData, comp2.PublicDataNsfw, comp2.SubtleDataNsfw, force: true);
             };
             _window.OnSave += (data) =>
             {
@@ -83,6 +85,8 @@ public sealed class CustomExamineSystem : SharedCustomExamineSystem
                 {
                     PublicData = data.publicData,
                     SubtleData = data.subtleData,
+                    PublicDataNsfw = data.publicDataNsfw,
+                    SubtleDataNsfw = data.subtleDataNsfw,
                     Target = GetNetEntity(target)
                 };
                 RaiseNetworkEvent(ev);
@@ -91,7 +95,7 @@ public sealed class CustomExamineSystem : SharedCustomExamineSystem
 
         // This will create a local component if it didn't exist before, but after sending the data to server it will become shared.
         var comp = EnsureComp<CustomExamineComponent>(target);
-        _window.SetData(comp.PublicData, comp.SubtleData);
+        _window.SetData(comp.PublicData, comp.SubtleData, comp.PublicDataNsfw, comp.SubtleDataNsfw);
 
         if (_window.IsOpen)
             _window.Close();

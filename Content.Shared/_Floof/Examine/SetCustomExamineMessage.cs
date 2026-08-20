@@ -12,5 +12,5 @@ public sealed class SetCustomExamineMessage : EntityEventArgs
 {
     public NetEntity Target;
 
-    public CustomExamineData PublicData, SubtleData;
+    public CustomExamineData PublicData, SubtleData, PublicDataNsfw, SubtleDataNsfw; // WF14 Added PublicNSFW and SubtleNSFW.
 }

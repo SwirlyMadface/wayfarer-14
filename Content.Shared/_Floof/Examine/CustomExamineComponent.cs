@@ -18,7 +18,6 @@ public sealed partial class CustomExamineComponent : Component
         Content = null,
         VisibilityRange = 20,
         ExpireTime = TimeSpan.Zero,
-        RequiresConsent = false,
         LastUpdate = TimeSpan.Zero
     };
 
@@ -28,9 +27,26 @@ public sealed partial class CustomExamineComponent : Component
         Content = null,
         VisibilityRange = 2,
         ExpireTime = TimeSpan.Zero,
-        RequiresConsent = false,
         LastUpdate = TimeSpan.Zero
     };
+
+    [DataField, AutoNetworkedField]
+    public CustomExamineData PublicDataNsfw = new() // WF14 start, added NSFW datafields for Public and Subtle.
+    {
+        Content = null, // Content>ContentNsfw
+        ExpireTime = TimeSpan.Zero,
+        RequiresConsent = true, // false>true
+        LastUpdate = TimeSpan.Zero
+    };
+
+    [DataField, AutoNetworkedField]
+    public CustomExamineData SubtleDataNsfw = new()
+    {
+        Content = null, // Content>ContentNsfw
+        ExpireTime = TimeSpan.Zero,
+        RequiresConsent = true, // false>true
+        LastUpdate = TimeSpan.Zero
+    }; // WF14 end.
 }
 
 [DataDefinition, Serializable, NetSerializable]
